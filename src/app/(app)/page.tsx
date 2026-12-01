@@ -1,4 +1,13 @@
-import { ArrowRight, Plus, Settings as SettingsIcon } from "lucide-react";
+import {
+  ArrowLeftRight,
+  ArrowRight,
+  CalendarClock,
+  CalendarDays,
+  CheckSquare,
+  Flame,
+  PiggyBank,
+  Plus,
+} from "lucide-react";
 import Link from "next/link";
 import { saveEvent } from "@/actions/events";
 import { saveExpense } from "@/actions/expenses";
@@ -10,12 +19,14 @@ import { ExchangeCredit } from "@/components/exchange";
 import { EventFields, ExpenseFields, SubscriptionPaymentFields, TaskFields } from "@/components/forms";
 import { GoalCard } from "@/components/goal-card";
 import { HabitCheck } from "@/components/habit-check";
+import { KipuGlyph } from "@/components/logo";
 import { sortByPriority, TaskItem } from "@/components/task-item";
-import { buttonClass, Card, CardTitle, Empty, ProgressBar, Stat } from "@/components/ui";
+import { Card, CardTitle, Empty, ProgressBar, Stat } from "@/components/ui";
 import {
   addDays,
   chargeDateIn,
   formatDate,
+  formatMonth,
   monthKey,
   nextChargeDate,
   relativeDay,
@@ -45,6 +56,20 @@ function SeeAll({ href }: { href: string }) {
   return (
     <Link href={href} className="inline-flex items-center gap-1 text-xs font-medium text-accent">
       Ver todo <ArrowRight size={12} />
+    </Link>
+  );
+}
+
+/** Dato secundario dentro del resumen del mes (fondo de marca). */
+function HeroChip({ href, label, value, hint, wide }: { href: string; label: string; value: string; hint?: string; wide?: boolean }) {
+  return (
+    <Link
+      href={href}
+      className={`rounded-xl bg-white/12 px-3 py-2.5 ring-1 ring-white/15 transition hover:bg-white/20 ${wide ? "col-span-2 sm:col-span-1" : ""}`}
+    >
+      <span className="block text-xs text-white/75">{label}</span>
+      <span className="tabular block text-lg font-semibold tracking-tight">{value}</span>
+      {hint && <span className="tabular block text-xs text-white/70">{hint}</span>}
     </Link>
   );
 }
@@ -120,26 +145,90 @@ export default async function DashboardPage() {
           <p className="text-sm text-muted">{greeting.charAt(0).toUpperCase() + greeting.slice(1)}</p>
           <h1 className="text-2xl font-semibold tracking-tight">Hola 👋</h1>
         </div>
-        <div className="flex gap-2">
-          {/* En el celular se agrega con el botón + de la barra de abajo. */}
-          <div className="hidden gap-2 md:flex">
+        {/* En el celular se agrega con el botón + de la barra de abajo. */}
+        <div className="hidden gap-2 md:flex">
           <FormDialog title="Nuevo pendiente" trigger={<><Plus size={16} /> Pendiente</>} action={saveTask} triggerVariant="secondary">
             <TaskFields categories={categories} />
           </FormDialog>
           <FormDialog title="Nuevo gasto" trigger={<><Plus size={16} /> Gasto</>} action={saveExpense}>
             <ExpenseFields categories={categories} settings={settings} rates={rates} today={today} accounts={accounts} />
           </FormDialog>
-          </div>
-          <Link href="/ajustes" className={`${buttonClass("ghost")} md:hidden`} aria-label="Ajustes">
-            <SettingsIcon size={18} />
-          </Link>
         </div>
       </header>
 
       <div className="grid gap-4 lg:grid-cols-2">
+        {/* Resumen del mes: lo que más se mira, con el color de la marca. */}
+        <section className="relative overflow-hidden rounded-2xl bg-brand p-5 text-white shadow-[0_12px_32px_-12px_rgb(79_70_229/0.55)] sm:p-6 lg:col-span-2">
+          <KipuGlyph
+            size={240}
+            className="pointer-events-none absolute -right-6 -bottom-10 size-40 opacity-10 sm:-right-10 sm:-bottom-14 sm:size-60"
+          />
+          <div className="relative flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
+            <div className="min-w-0 flex-1">
+              <div className="flex items-center justify-between gap-3">
+                <h2 className="text-sm font-medium text-white/80">Gastos · {formatMonth(month)}</h2>
+                <Link href="/gastos" className="inline-flex items-center gap-1 text-xs font-medium text-white/80 hover:text-white sm:hidden">
+                  Ver todo <ArrowRight size={12} />
+                </Link>
+              </div>
+              <p className="tabular mt-1 text-4xl font-semibold tracking-tight">{formatMoney(spentUSD, "USD")}</p>
+              <p className="mt-1 text-sm text-white/75">
+                {expenses.length} {expenses.length === 1 ? "movimiento" : "movimientos"}
+                {expenses.length > 0 && (
+                  <>
+                    {" · "}
+                    <span className="tabular">
+                      {expenses.some(isEstimatedLocal) && "≈ "}
+                      {formatMoney(spentLocal, settings.localCurrency)}
+                    </span>{" "}
+                    pagados en {localLabel(settings.localCurrency)}
+                  </>
+                )}
+              </p>
+              {budget && (
+                <div className="mt-4 max-w-md">
+                  <ProgressBar
+                    value={(spentUSD / budget) * 100}
+                    color={spentUSD > budget ? "#fda4af" : "#ffffff"}
+                    trackClassName="bg-white/20"
+                  />
+                  <p className="mt-1.5 text-xs text-white/80">
+                    {spentUSD <= budget ? (
+                      `Te quedan ${formatMoney(budget - spentUSD, "USD")} de ${formatMoney(budget, "USD")}`
+                    ) : (
+                      <span className="font-semibold text-white">Te pasaste {formatMoney(spentUSD - budget, "USD")}</span>
+                    )}
+                  </p>
+                </div>
+              )}
+            </div>
+            <div className="grid grid-cols-2 gap-2 sm:w-60 sm:grid-cols-1">
+              {wallet.accounts.some((a) => !a.archived) && (
+                <HeroChip
+                  href="/cuentas"
+                  label="En tus cuentas"
+                  value={formatMoney(wallet.total.local, settings.localCurrency)}
+                  hint={formatMoney(wallet.total.usd, "USD")}
+                />
+              )}
+              <HeroChip
+                href="/suscripciones"
+                label="Suscripciones al mes"
+                value={formatMoney(monthlyUSD, "USD")}
+                hint={
+                  settings.localCurrency !== "USD"
+                    ? `≈ ${formatMoney(toLocal({ amount: monthlyUSD, currency: "USD" }, settings), settings.localCurrency)}`
+                    : undefined
+                }
+                wide={!wallet.accounts.some((a) => !a.archived)}
+              />
+            </div>
+          </div>
+        </section>
+
         {habitRows.length > 0 && (
           <Card className="lg:col-span-2">
-            <CardTitle action={<SeeAll href="/habitos" />}>
+            <CardTitle icon={Flame} action={<SeeAll href="/habitos" />}>
               Hábitos de hoy · {habitRows.filter((r) => r.done).length}/{habitRows.length}
             </CardTitle>
             <ul className="-mx-1 flex gap-4 overflow-x-auto px-1 pb-1">
@@ -156,8 +245,117 @@ export default async function DashboardPage() {
           </Card>
         )}
 
-        <Card className="lg:col-span-2">
-          <CardTitle action={<SeeAll href="/cambio" />}>Dólar hoy · Bs por USD</CardTitle>
+        <Card>
+          <CardTitle
+            icon={CalendarDays}
+            action={
+              <div className="flex items-center gap-2">
+                <FormDialog
+                  title="Nuevo evento"
+                  trigger={<Plus size={14} />}
+                  triggerLabel="Nuevo evento"
+                  triggerVariant="ghost"
+                  triggerSize="sm"
+                  action={saveEvent}
+                >
+                  <EventFields categories={categories} date={today} />
+                </FormDialog>
+                <SeeAll href="/calendario" />
+              </div>
+            }
+          >
+            Agenda · 7 días
+          </CardTitle>
+          {agenda.length === 0 ? (
+            <Empty>Sin eventos esta semana.</Empty>
+          ) : (
+            <ul className="divide-y divide-border">
+              {agenda.slice(0, 5).map(({ event, date }) => (
+                <EventItem key={`${event.id}-${date}`} event={event} date={date} categories={categories} today={today} showDate />
+              ))}
+            </ul>
+          )}
+        </Card>
+
+        <Card>
+          <CardTitle icon={CheckSquare} action={<SeeAll href="/pendientes" />}>
+            Pendientes
+          </CardTitle>
+          {urgentDated.length === 0 && topUndated.length === 0 ? (
+            <Empty>Todo al día. 🎉</Empty>
+          ) : (
+            <>
+              {urgentDated.length > 0 && (
+                <>
+                  <h3 className="text-xs font-semibold text-muted">Próximos 7 días</h3>
+                  <ul className="mb-2 divide-y divide-border">
+                    {urgentDated.map((t) => (
+                      <TaskItem key={t.id} task={t} categories={categories} today={today} compact />
+                    ))}
+                  </ul>
+                </>
+              )}
+              {topUndated.length > 0 && (
+                <>
+                  <h3 className="text-xs font-semibold text-muted">Sin fecha · prioridad</h3>
+                  <ul className="divide-y divide-border">
+                    {topUndated.map((t) => (
+                      <TaskItem key={t.id} task={t} categories={categories} today={today} compact />
+                    ))}
+                  </ul>
+                </>
+              )}
+            </>
+          )}
+        </Card>
+
+        <Card>
+          <CardTitle icon={CalendarClock} action={<SeeAll href="/suscripciones" />}>
+            Próximos cobros
+          </CardTitle>
+          {unpaidDue.map((s) => (
+            <div key={s.id} className="mb-2 flex items-center gap-3 rounded-xl bg-warning-soft px-3 py-2.5 text-sm">
+              <div className="min-w-0 flex-1">
+                <p className="font-medium">{s.name} · {fmt(s, settings)}</p>
+                <p className="text-xs text-muted">
+                  Cobró {relativeDay(chargeDateIn(month, s.billingDay), today)} · ¿ya lo pagaste?
+                </p>
+              </div>
+              <FormDialog
+                title={`Pagar ${s.name}`}
+                trigger="Marcar pagado"
+                triggerVariant="secondary"
+                triggerSize="sm"
+                submitLabel="Marcar pagado"
+                action={markSubscriptionPaid.bind(null, s.id, month)}
+              >
+                <SubscriptionPaymentFields sub={s} settings={settings} rates={rates} accounts={accounts} />
+              </FormDialog>
+            </div>
+          ))}
+          {upcoming.length === 0 && unpaidDue.length === 0 ? (
+            <Empty>Sin suscripciones activas.</Empty>
+          ) : (
+            <ul className="divide-y divide-border">
+              {upcoming.map(({ sub, next }) => (
+                <li key={sub.id} className="flex items-center justify-between gap-3 py-2.5 text-sm">
+                  <div>
+                    <p className="font-medium">{sub.name}</p>
+                    <p className="text-xs text-muted">
+                      {formatDate(next)} · {relativeDay(next, today)}
+                    </p>
+                  </div>
+                  <span className="tabular font-semibold">{fmt(sub, settings)}</span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </Card>
+
+        <Card>
+          <CardTitle icon={ArrowLeftRight} action={<SeeAll href="/cambio" />}>
+            Dólar hoy · Bs por USD
+          </CardTitle>
           {!exchange.configured ? (
             <Empty>
               Agrega <code>WAVESOFT_API_KEY</code> para ver el tipo de cambio del día.
@@ -204,157 +402,10 @@ export default async function DashboardPage() {
           )}
         </Card>
 
-        <Card>
-          <CardTitle
-            action={
-              <div className="flex items-center gap-2">
-                <FormDialog
-                  title="Nuevo evento"
-                  trigger={<Plus size={14} />}
-                  triggerLabel="Nuevo evento"
-                  triggerVariant="ghost"
-                  triggerSize="sm"
-                  action={saveEvent}
-                >
-                  <EventFields categories={categories} date={today} />
-                </FormDialog>
-                <SeeAll href="/calendario" />
-              </div>
-            }
-          >
-            Agenda · 7 días
-          </CardTitle>
-          {agenda.length === 0 ? (
-            <Empty>Sin eventos esta semana.</Empty>
-          ) : (
-            <ul className="divide-y divide-border">
-              {agenda.slice(0, 5).map(({ event, date }) => (
-                <EventItem key={`${event.id}-${date}`} event={event} date={date} categories={categories} today={today} showDate />
-              ))}
-            </ul>
-          )}
-        </Card>
-
-        <Card>
-          <CardTitle action={<SeeAll href="/pendientes" />}>Pendientes</CardTitle>
-          {urgentDated.length === 0 && topUndated.length === 0 ? (
-            <Empty>Todo al día. 🎉</Empty>
-          ) : (
-            <>
-              {urgentDated.length > 0 && (
-                <>
-                  <h3 className="text-xs font-semibold text-muted">Próximos 7 días</h3>
-                  <ul className="mb-2 divide-y divide-border">
-                    {urgentDated.map((t) => (
-                      <TaskItem key={t.id} task={t} categories={categories} today={today} compact />
-                    ))}
-                  </ul>
-                </>
-              )}
-              {topUndated.length > 0 && (
-                <>
-                  <h3 className="text-xs font-semibold text-muted">Sin fecha · prioridad</h3>
-                  <ul className="divide-y divide-border">
-                    {topUndated.map((t) => (
-                      <TaskItem key={t.id} task={t} categories={categories} today={today} compact />
-                    ))}
-                  </ul>
-                </>
-              )}
-            </>
-          )}
-        </Card>
-
-        <Card>
-          <CardTitle action={<SeeAll href="/suscripciones" />}>Próximos cobros</CardTitle>
-          {unpaidDue.map((s) => (
-            <div key={s.id} className="mb-2 flex items-center gap-3 rounded-xl bg-warning-soft px-3 py-2.5 text-sm">
-              <div className="min-w-0 flex-1">
-                <p className="font-medium">{s.name} · {fmt(s, settings)}</p>
-                <p className="text-xs text-muted">
-                  Cobró {relativeDay(chargeDateIn(month, s.billingDay), today)} · ¿ya lo pagaste?
-                </p>
-              </div>
-              <FormDialog
-                title={`Pagar ${s.name}`}
-                trigger="Marcar pagado"
-                triggerVariant="secondary"
-                triggerSize="sm"
-                submitLabel="Marcar pagado"
-                action={markSubscriptionPaid.bind(null, s.id, month)}
-              >
-                <SubscriptionPaymentFields sub={s} settings={settings} rates={rates} accounts={accounts} />
-              </FormDialog>
-            </div>
-          ))}
-          {upcoming.length === 0 && unpaidDue.length === 0 ? (
-            <Empty>Sin suscripciones activas.</Empty>
-          ) : (
-            <ul className="divide-y divide-border">
-              {upcoming.map(({ sub, next }) => (
-                <li key={sub.id} className="flex items-center justify-between gap-3 py-2.5 text-sm">
-                  <div>
-                    <p className="font-medium">{sub.name}</p>
-                    <p className="text-xs text-muted">
-                      {formatDate(next)} · {relativeDay(next, today)}
-                    </p>
-                  </div>
-                  <span className="tabular font-semibold">{fmt(sub, settings)}</span>
-                </li>
-              ))}
-            </ul>
-          )}
-          <p className="mt-3 border-t border-border pt-3 text-sm text-muted">
-            Necesitas <span className="tabular font-semibold text-fg">{formatMoney(monthlyUSD, "USD")}</span> al mes
-            {settings.localCurrency !== "USD" &&
-              ` (≈ ${formatMoney(toLocal({ amount: monthlyUSD, currency: "USD" }, settings), settings.localCurrency)})`}
-          </p>
-        </Card>
-
-        <Card>
-          <CardTitle action={<SeeAll href="/gastos" />}>Gastos del mes</CardTitle>
-          <Stat
-            label={`${expenses.length} ${expenses.length === 1 ? "movimiento" : "movimientos"}`}
-            value={formatMoney(spentUSD, "USD")}
-            tone={budget && spentUSD > budget ? "danger" : undefined}
-            hint={
-              budget
-                ? spentUSD <= budget
-                  ? `Te quedan ${formatMoney(budget - spentUSD, "USD")} de ${formatMoney(budget, "USD")}`
-                  : `Te pasaste ${formatMoney(spentUSD - budget, "USD")}`
-                : undefined
-            }
-          />
-          {budget && (
-            <ProgressBar
-              className="mt-3"
-              value={(spentUSD / budget) * 100}
-              color={spentUSD > budget ? "var(--danger)" : undefined}
-            />
-          )}
-          {wallet.accounts.some((a) => !a.archived) && (
-            <p className="mt-3 border-t border-border pt-3 text-sm text-muted">
-              <Link href="/cuentas" className="hover:text-fg">
-                En tus cuentas:{" "}
-                <span className="tabular font-semibold text-fg">{formatMoney(wallet.total.local, settings.localCurrency)}</span>
-                {" · "}
-                {formatMoney(wallet.total.usd, "USD")}
-              </Link>
-            </p>
-          )}
-          {expenses.length > 0 && (
-            <p className="mt-3 border-t border-border pt-3 text-sm text-muted">
-              Pagado en {localLabel(settings.localCurrency)}:{" "}
-              <span className="tabular font-semibold text-fg">
-                {expenses.some(isEstimatedLocal) && "≈ "}
-                {formatMoney(spentLocal, settings.localCurrency)}
-              </span>
-            </p>
-          )}
-        </Card>
-
         <Card className="lg:col-span-2">
-          <CardTitle action={<SeeAll href="/metas" />}>Scoreboard</CardTitle>
+          <CardTitle icon={PiggyBank} action={<SeeAll href="/metas" />}>
+            Scoreboard
+          </CardTitle>
           {goals.length === 0 ? (
             <Empty>Sin metas de ahorro todavía.</Empty>
           ) : (

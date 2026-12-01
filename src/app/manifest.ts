@@ -2,6 +2,7 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
+    id: "/",
     name: "Admin · Panel personal",
     short_name: "Admin",
     description: "Gastos, cuentas, suscripciones, calendario, pendientes y hábitos.",
@@ -18,6 +19,7 @@ export default function manifest(): MetadataRoute.Manifest {
     ],
     icons: [
       { src: "/icon", sizes: "512x512", type: "image/png", purpose: "any" },
+      { src: "/icons/maskable", sizes: "512x512", type: "image/png", purpose: "maskable" },
       { src: "/apple-icon", sizes: "180x180", type: "image/png" },
     ],
   };

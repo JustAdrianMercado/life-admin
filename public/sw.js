@@ -7,7 +7,7 @@ self.addEventListener("push", (event) => {
     self.registration.showNotification(data.title, {
       body: data.body,
       icon: "/icon",
-      badge: "/icon",
+      badge: "/icons/badge",
       tag: data.tag,
       data: { url: data.url || "/" },
     }),

@@ -1,6 +1,8 @@
-import { LogOut } from "lucide-react";
+import { LogOut, Settings } from "lucide-react";
+import Link from "next/link";
 import { logout } from "@/actions/auth";
 import { EventFields, QuickExpenseFields, TaskFields } from "@/components/forms";
+import { Logo } from "@/components/logo";
 import { BottomNav, SideNav } from "@/components/nav";
 import { QuickAddProvider } from "@/components/quick-add";
 import { ToastProvider } from "@/components/toast";
@@ -44,10 +46,9 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
         <div className="mx-auto flex min-h-screen max-w-6xl">
           <aside className="sticky top-0 hidden h-screen w-56 shrink-0 flex-col justify-between overflow-y-auto border-r border-border px-3 py-6 md:flex">
             <div>
-              <div className="mb-5 flex items-center gap-2 px-3">
-                <span className="grid size-8 place-items-center rounded-lg bg-accent text-sm font-bold text-accent-fg">A</span>
-                <span className="font-semibold">Admin</span>
-              </div>
+              <Link href="/" className="mb-6 flex px-2" aria-label="Inicio">
+                <Logo size={36} subtitle />
+              </Link>
               <SideNav />
             </div>
             <form action={logout} className="mt-4">
@@ -56,7 +57,20 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
               </button>
             </form>
           </aside>
-          <main className="min-w-0 flex-1 px-4 pt-6 pb-28 sm:px-6 md:pb-10 lg:px-10">{children}</main>
+          <div className="min-w-0 flex-1">
+            {/* Barra de arriba en el celular: logo y acceso directo a Ajustes. */}
+            <header className="sticky top-0 z-20 border-b border-border/60 bg-bg/85 pt-[env(safe-area-inset-top)] backdrop-blur md:hidden">
+              <div className="flex h-14 items-center justify-between px-4">
+                <Link href="/" aria-label="Inicio">
+                  <Logo size={30} />
+                </Link>
+                <Link href="/ajustes" className={buttonClass("ghost", "sm")} aria-label="Ajustes">
+                  <Settings size={18} />
+                </Link>
+              </div>
+            </header>
+            <main className="px-4 pt-4 pb-28 sm:px-6 md:pt-6 md:pb-10 lg:px-10">{children}</main>
+          </div>
           <BottomNav />
         </div>
       </QuickAddProvider>

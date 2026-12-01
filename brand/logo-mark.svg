@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" fill="none">
+  <!-- Logo de Admin: el kipu blanco sobre el cuadro con el degradado de la marca (#4f46e5 → #7c3aed).
+       Misma geometría que LogoMark en src/components/logo.tsx (radio 0,28 y glifo al 66 %). -->
+  <defs>
+    <linearGradient id="brand" x1="0" y1="0" x2="512" y2="512" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#4f46e5"/>
+      <stop offset="1" stop-color="#7c3aed"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="143.36" fill="url(#brand)"/>
+  <g transform="translate(87 87) scale(14.0833)" stroke="#ffffff" stroke-linecap="round">
+    <path d="M3 5.25Q12 6.75 21 5.25" stroke-width="2.5"/>
+    <path d="M6.5 5.7V14M12 6V18M17.5 5.7V11" stroke-width="2"/>
+    <g fill="#ffffff" stroke="none">
+      <circle cx="6.5" cy="14" r="2.2"/>
+      <circle cx="12" cy="11.5" r="1.6"/>
+      <circle cx="12" cy="18" r="2.2"/>
+      <circle cx="17.5" cy="11" r="2.2"/>
+    </g>
+  </g>
+</svg>

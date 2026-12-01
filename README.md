@@ -67,6 +67,13 @@ Los datos vienen de la API de [NextWave Software](https://wavesoft.cloud/develop
 - Un cron de Vercel (`vercel.json`) llama a `/api/cron/notify` todos los días a las 12:00 UTC (8:00 en Bolivia): avisa de los cobros de hoy y de dentro de N días (configurable en Ajustes), los eventos del día y los pendientes que vencen hoy.
 - Variables: `NEXT_PUBLIC_VAPID_PUBLIC_KEY` y `VAPID_PRIVATE_KEY` (`npx web-push generate-vapid-keys`) y `CRON_SECRET` (cadena aleatoria). La clave pública se incrusta en el build: si la cambias, vuelve a publicar.
 
+## Marca
+
+- El logo es un **kipu** (khipu): la cuerda con nudos que los incas usaban para llevar cuentas y calendario. Va en blanco sobre un degradado índigo → violeta (`#4f46e5` → `#7c3aed`).
+- Archivos oficiales en `brand/`: `logo-mark.svg` (con el fondo) y `logo-glyph.svg` (solo el kipu, toma el color del texto).
+- En la app, todo sale de `src/components/logo.tsx` (`KipuGlyph`, `LogoMark`, `Logo`) y `src/lib/brand.ts`. Si cambias la forma o los colores, actualiza también `brand/*.svg` y `--brand-from`/`--brand-to` en `globals.css`.
+- Íconos generados: `/icon` (pestaña y manifest), `/apple-icon` (iPhone), `/icons/maskable` (Android) y `/icons/badge` (silueta de las notificaciones).
+
 ## Cambios en la base de datos
 
 Edita `src/db/schema.ts`, luego `npm run db:generate` y `npm run db:migrate`.

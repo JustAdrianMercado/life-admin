@@ -32,26 +32,30 @@ export function SideNav() {
       <button
         type="button"
         onClick={() => quickAdd.open("gasto")}
-        className="flex h-11 cursor-pointer items-center gap-2 rounded-xl bg-accent px-3 text-sm font-medium text-accent-fg shadow-sm transition hover:opacity-90"
+        className="flex h-11 cursor-pointer items-center gap-2 rounded-xl bg-brand px-3 text-sm font-medium text-white shadow-[0_6px_16px_-6px_rgb(79_70_229/0.6)] transition hover:brightness-110 active:scale-[0.98]"
       >
         <Plus size={18} /> Nuevo
       </button>
       {SIDEBAR.map((group, i) => (
         <div key={i} className="flex flex-col gap-0.5">
           {group.title && <p className="px-3 pb-1 text-[11px] font-semibold uppercase tracking-wide text-muted">{group.title}</p>}
-          {group.items.map(({ href, label, icon: Icon }) => (
-            <Link
-              key={href}
-              href={href}
-              className={clsx(
-                "flex items-center gap-3 rounded-xl px-3 py-2 text-sm font-medium transition",
-                isActive(pathname, href) ? "bg-accent-soft text-accent" : "text-muted hover:bg-surface-2 hover:text-fg",
-              )}
-            >
-              <Icon size={18} />
-              {label}
-            </Link>
-          ))}
+          {group.items.map(({ href, label, icon: Icon }) => {
+            const active = isActive(pathname, href);
+            return (
+              <Link
+                key={href}
+                href={href}
+                aria-current={active ? "page" : undefined}
+                className={clsx(
+                  "flex items-center gap-3 rounded-xl px-3 py-2 text-sm font-medium transition",
+                  active ? "bg-surface text-fg shadow-sm ring-1 ring-border" : "text-muted hover:bg-surface-2 hover:text-fg",
+                )}
+              >
+                <Icon size={18} className={active ? "text-accent" : undefined} />
+                {label}
+              </Link>
+            );
+          })}
         </div>
       ))}
     </nav>
@@ -77,12 +81,21 @@ export function BottomNav() {
             <Link
               key={tab.href}
               href={tab.href}
+              aria-current={tab.active ? "page" : undefined}
               className={clsx(
-                "flex flex-col items-center gap-0.5 py-2 text-[11px] font-medium",
-                tab.active ? "text-accent" : "text-muted",
+                "flex flex-col items-center gap-1 pt-2 pb-1.5 text-[11px] font-medium transition",
+                tab.active ? "text-fg" : "text-muted",
               )}
             >
-              <tab.icon size={22} />
+              {/* Píldora detrás del ícono activo, como en Material 3. */}
+              <span
+                className={clsx(
+                  "grid h-8 w-14 place-items-center rounded-full transition",
+                  tab.active && "bg-accent-soft text-accent",
+                )}
+              >
+                <tab.icon size={20} />
+              </span>
               {tab.label}
             </Link>
           ) : (
@@ -91,7 +104,7 @@ export function BottomNav() {
                 type="button"
                 aria-label="Agregar gasto, evento o pendiente"
                 onClick={() => quickAdd.open("gasto")}
-                className="-mt-5 grid size-14 cursor-pointer place-items-center rounded-full bg-accent text-accent-fg shadow-lg ring-4 ring-bg transition active:scale-95"
+                className="-mt-6 grid size-14 cursor-pointer place-items-center rounded-2xl bg-brand text-white shadow-[0_8px_20px_-6px_rgb(79_70_229/0.65)] ring-4 ring-bg transition active:scale-95"
               >
                 <Plus size={28} />
               </button>

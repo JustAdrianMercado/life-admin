@@ -1,4 +1,5 @@
 import clsx from "clsx";
+import type { LucideIcon } from "lucide-react";
 import type { ComponentProps, ReactNode } from "react";
 import type { Category, Priority } from "@/db/schema";
 import { accountValue } from "@/lib/accounts";
@@ -17,20 +18,27 @@ export function PageHeader({ title, subtitle, actions }: { title: string; subtit
 }
 
 export function Card({ className, ...props }: ComponentProps<"section">) {
-  return <section className={clsx("rounded-2xl border border-border bg-surface p-4 sm:p-5", className)} {...props} />;
+  return <section className={clsx("rounded-2xl border border-border bg-surface p-4 shadow-card sm:p-5", className)} {...props} />;
 }
 
-export function CardTitle({ children, action }: { children: ReactNode; action?: ReactNode }) {
+export function CardTitle({ children, action, icon: Icon }: { children: ReactNode; action?: ReactNode; icon?: LucideIcon }) {
   return (
     <div className="mb-3 flex items-center justify-between gap-2">
-      <h2 className="text-sm font-semibold uppercase tracking-wide text-muted">{children}</h2>
+      <h2 className="flex min-w-0 items-center gap-2 text-sm font-semibold">
+        {Icon && (
+          <span className="grid size-7 shrink-0 place-items-center rounded-lg bg-accent-soft text-accent">
+            <Icon size={15} />
+          </span>
+        )}
+        {children}
+      </h2>
       {action}
     </div>
   );
 }
 
 const buttonVariants = {
-  primary: "bg-accent text-accent-fg hover:opacity-90",
+  primary: "bg-brand text-white shadow-sm hover:brightness-110",
   secondary: "border border-border bg-surface hover:bg-surface-2",
   ghost: "hover:bg-surface-2 text-muted hover:text-fg",
   danger: "text-danger hover:bg-danger-soft",
@@ -40,6 +48,7 @@ const buttonVariants = {
 export function buttonClass(variant: keyof typeof buttonVariants = "primary", size: "sm" | "md" = "md") {
   return clsx(
     "inline-flex items-center justify-center gap-1.5 rounded-xl font-medium transition disabled:opacity-50 cursor-pointer",
+    "outline-none focus-visible:ring-2 focus-visible:ring-accent/40 active:scale-[0.98]",
     // En el celular los botones chicos también miden 40px para tocarlos sin errar.
     size === "md" ? "h-10 px-4 text-sm" : "h-10 min-w-10 px-2.5 text-xs sm:h-8 sm:min-w-8",
     buttonVariants[variant],
@@ -118,11 +127,21 @@ export function PriorityBadge({ priority }: { priority: Priority }) {
   return <Badge className={priorityStyles[priority]}>{priorityLabel[priority]}</Badge>;
 }
 
-export function ProgressBar({ value, color, className }: { value: number; color?: string; className?: string }) {
+export function ProgressBar({
+  value,
+  color,
+  className,
+  trackClassName = "bg-surface-2",
+}: {
+  value: number;
+  color?: string;
+  className?: string;
+  trackClassName?: string;
+}) {
   const pct = Math.max(0, Math.min(value, 100));
   return (
     <div
-      className={clsx("h-2.5 w-full overflow-hidden rounded-full bg-surface-2", className)}
+      className={clsx("h-2.5 w-full overflow-hidden rounded-full", trackClassName, className)}
       role="progressbar"
       aria-valuenow={Math.round(pct)}
       aria-valuemin={0}
